@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Debugs a [project.scripts] entry point: uv sync generates it in .venv/bin/<name>.
+      "name": "Script: build_kernel",
+      "type": "debugpy",
+      "request": "launch",
+      "preLaunchTask": "uv sync",
+      "python": "${command:python.interpreterPath}",
+      "program": "${workspaceFolder}/.venv/bin/build_kernel",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
