@@ -1,6 +1,6 @@
 # Test data for build_kernel
 config.toml
-test_working_dir
+kernel_test
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
