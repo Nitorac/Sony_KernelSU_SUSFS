@@ -30,5 +30,5 @@ class BaseModule(ABC):
         logging.debug(f"Nothing to patch build image for {self.name}")
 
     @classmethod
-    def is_overridden(cls, method: str):
+    def is_func_overridden(cls, method: str):
         return getattr(cls, method) != getattr(BaseModule, method)

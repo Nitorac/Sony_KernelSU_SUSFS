@@ -8,6 +8,7 @@ from build_kernel.kernel_build import KernelBuild
 from build_kernel.logger import init_logger
 from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
 from build_kernel.module.kernel_source_module import KernelSourceModule
+from build_kernel.module.sukisu_module import SukiSUModule
 from build_kernel.utils.context import Context
 
 
@@ -32,6 +33,7 @@ def main() -> int:
     # Instantiate all wanted modules
     context.load_module("source", KernelSourceModule)
     context.load_module("defconfig", FetchDefconfigModule)
+    context.load_module("sukisu", SukiSUModule)
 
     for key, module in context.loaded_modules.items():
         context.loaded_modules[key] = module.from_context(
@@ -40,15 +42,17 @@ def main() -> int:
 
     # Execute each module in order
     for module in context.loaded_modules.values():
-        if module.is_overridden("download_files") or module.is_overridden("patch_kernel_source"):
+        if module.is_func_overridden("download_files") or module.is_func_overridden(
+            "patch_kernel_source"
+        ):
             logging.info(f"Preprocessing module: {module.name}")
-        if module.is_overridden("download_files"):
+        if module.is_func_overridden("download_files"):
             logging.info(f"- Downloading files for {module.name}:")
             module.download_files(
                 context,
                 config,
             )
-        if module.is_overridden("patch_kernel_source"):
+        if module.is_func_overridden("patch_kernel_source"):
             logging.info(f"- Patching kernel source for {module.name}:")
             module.patch_kernel_source(
                 cast("KernelSourceModule", context.loaded_modules["source"]).dir,
@@ -67,7 +71,7 @@ def main() -> int:
         )
 
     for module in context.loaded_modules.values():
-        if module.is_overridden("post_kernel_image"):
+        if module.is_func_overridden("post_kernel_image"):
             logging.info(f"Postprocessing module: {module.name}")
             logging.info(f"- Patching built image for {module.name}:")
             module.post_kernel_image(

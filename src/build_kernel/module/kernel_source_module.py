@@ -18,7 +18,7 @@ class KernelSourceModule(BaseModule):
     @override
     @property
     def name(self) -> str:
-        return "KernelSource"
+        return "Fetch_Kernel_Sources"
 
     @override
     @staticmethod

@@ -15,11 +15,12 @@ lazy from build_kernel.utils.context import Context
 class FetchDefconfigModule(BaseModule):
     local_working_dir: Path
     boot_image_path: Path
+    defconfig_rel_path: Path
 
     @override
     @property
     def name(self) -> str:
-        return "Fetch_Defconfig"
+        return "Fetch_Device_Defconfig"
 
     @override
     @staticmethod
@@ -30,6 +31,7 @@ class FetchDefconfigModule(BaseModule):
         return FetchDefconfigModule(
             local_working_dir=local_working_dir,
             boot_image_path=local_working_dir / "boot.img",
+            defconfig_rel_path=Path("arch", config.arch, "configs", f"{config.device}_defconfig"),
         )
 
     @override
