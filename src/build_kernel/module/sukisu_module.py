@@ -3,8 +3,8 @@ from pathlib import Path
 from typing import Any, cast, override
 
 from build_kernel.module.base_module import BaseModule
-from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
 lazy from build_kernel.config import Config
+lazy from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
 lazy from build_kernel.utils.context import Context
 
 

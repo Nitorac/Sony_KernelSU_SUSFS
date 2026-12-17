@@ -29,12 +29,15 @@ class Commands:
         url: str,
         dest: Path,
         ref: str | None,
+        is_ref_a_branch: bool = False,
         depth: int = 1,
         raise_if_failed: bool = True,
     ) -> None:
         cmd = ["git", "clone", "--recursive"]
         if depth > 0:
             cmd.append(f"--depth={depth}")
+        if ref and is_ref_a_branch:
+            cmd.append(f"--branch={ref}")
         self.execute(
             [
                 *cmd,
@@ -43,7 +46,7 @@ class Commands:
             ],
             raise_if_failed=raise_if_failed,
         )
-        if ref:
+        if ref and not is_ref_a_branch:
             self.execute(
                 ["git", "checkout", ref],
                 cwd=dest,
