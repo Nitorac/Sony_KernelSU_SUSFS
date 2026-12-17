@@ -1,23 +1,14 @@
 import argparse
 import logging
 from pathlib import Path
-lazy from collections.abc import Sequence
+from typing import cast
 
-from build_kernel.addon.fetch_defconfig_addon import FetchDefconfigAddon
 from build_kernel.config import Config
-from build_kernel.kernel.build import KernelBuild
-from build_kernel.kernel.source import KernelSourceAddon
+from build_kernel.kernel_build import KernelBuild
 from build_kernel.logger import init_logger
+from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
+from build_kernel.module.kernel_source_module import KernelSourceModule
 from build_kernel.utils.context import Context
-lazy from build_kernel.addon.base_addon import BaseAddon
-
-
-def addons(context: Context) -> Sequence[BaseAddon]:
-    res = [
-        KernelSourceAddon.from_config(context.config),
-        FetchDefconfigAddon(context),
-    ]
-    return res
 
 
 def main() -> int:
@@ -35,24 +26,54 @@ def main() -> int:
 
     # Parse config
     config = Config.from_raw_path(args.config, args.directory)
-    config.validate()
 
-    # Setup context and parse config
-    context = Context(working_dir=args.directory, config=config)
+    context = Context(working_dir=args.directory)
 
-    # Execute each addon in order
-    for addon in addons(context):
-        logging.info(f"Processing addon: {addon.name}")
-        logging.info(f"- Downloading files for {addon.name}:")
-        for download_task in addon.download_files(context):
-            logging.info(f"-- Processing download {download_task}:")
-            download_task.download(context.commands)
-        logging.info(f"- Patching kernel source for {addon.name}:")
-        logging.info(f"-- Processing patch for {addon.name}:")
-        addon.patch_kernel_source(context)
+    # Instantiate all wanted modules
+    context.load_module("source", KernelSourceModule)
+    context.load_module("defconfig", FetchDefconfigModule)
+
+    for key, module in context.loaded_modules.items():
+        context.loaded_modules[key] = module.from_context(
+            context, config, config.sections.get(key, None)
+        )
+
+    # Execute each module in order
+    for module in context.loaded_modules.values():
+        if module.is_overridden("download_files") or module.is_overridden("patch_kernel_source"):
+            logging.info(f"Preprocessing module: {module.name}")
+        if module.is_overridden("download_files"):
+            logging.info(f"- Downloading files for {module.name}:")
+            module.download_files(
+                context,
+                config,
+            )
+        if module.is_overridden("patch_kernel_source"):
+            logging.info(f"- Patching kernel source for {module.name}:")
+            module.patch_kernel_source(
+                cast("KernelSourceModule", context.loaded_modules["source"]).dir,
+                context,
+                config,
+            )
 
     # Now we have a properly patched kernel, let's build it
-    kernel_build = KernelBuild.from_config(config)
+    kernel_build = KernelBuild.from_config(config, context.loaded_modules["source"].dir)
     kernel_build.build(context.commands)
 
+    built_image_path = config.out_dir / "arch" / config.arch / "boot" / "Image"
+    if not built_image_path.exists():
+        raise Exception(
+            f"Final image not found at path '{built_image_path}', investigate for errors..."
+        )
+
+    for module in context.loaded_modules.values():
+        if module.is_overridden("post_kernel_image"):
+            logging.info(f"Postprocessing module: {module.name}")
+            logging.info(f"- Patching built image for {module.name}:")
+            module.post_kernel_image(
+                built_image_path,
+                context,
+            )
+
+    logging.info("All done !")
     return 0

@@ -9,7 +9,12 @@ from build_kernel.utils.utils import dict_merge, resolve_path
 
 @dataclass(init=False)
 class Config:
-    __inner: dict[str, Any]
+    arch: str
+    device: str
+    procs: int
+    additional_make_args: dict[str, str]
+    out_dir: Path
+    sections: dict[str, Any]
 
     @staticmethod
     def __defaults() -> dict[str, Any]:
@@ -18,7 +23,7 @@ class Config:
             "build": {
                 "out_dir": "kernel_out",
                 "procs": 8,
-                "add-custom-env": {},
+                "additional-make-args": {},
                 "ccache": {
                     "enabled": True,
                     "cc_wrapper": "ccache clang",
@@ -30,16 +35,6 @@ class Config:
             },
         }
 
-    def validate(self) -> None:
-        build_config = self.__inner["build"]
-        source_config = self.__inner["source"]
-        if "arch" not in build_config:
-            raise Exception("Missing 'arch' in section 'build' from TOML config")
-        if "device" not in build_config:
-            raise Exception("Missing 'device' in section 'build' from TOML config")
-        if "url" not in source_config:
-            raise Exception("Missing 'url' in section 'source' from TOML config")
-
     @staticmethod
     def from_raw_path(raw_config_path: str, working_dir: Path) -> Config:
         config_path = Path(raw_config_path).resolve()
@@ -48,24 +43,23 @@ class Config:
             raise Exception(f"Unable to find given configuration: {config_path}")
         try:
             with open(config_path, "rb") as f:
-                config = tomllib.load(f)
-                res = Config()
-                res.__inner = dict_merge(Config.__defaults(), config)
+                raw_config = tomllib.load(f)
+                config = Config()
+                merged = dict_merge(Config.__defaults(), raw_config)
 
-                # Edit paths with current working directory
-                res.__inner["source"]["dir"] = resolve_path(
-                    Path(res.__inner["source"]["dir"]), working_dir
+                config.arch = merged["build"]["arch"]
+                config.device = merged["build"]["device"]
+                config.procs = int(merged["build"]["procs"])
+                config.out_dir = resolve_path(
+                    Path(merged["build"]["out_dir"]),
+                    working_dir=working_dir,
                 )
-                res.__inner["build"]["out_dir"] = resolve_path(
-                    Path(res.__inner["build"]["out_dir"]), working_dir
-                )
+                config.additional_make_args = merged["build"]["additional-make-args"]
 
-                logging.debug(f"Read config: {res.__inner}")
-                return res
+                config.sections = {k: v for k, v in merged.items() if type(v) is dict}
+
+                logging.debug(f"Read config: {config}")
+                return config
         except Exception as e:
             e.add_note(f"Unable to parse given config file: {config_path}")
             raise e
-
-    # Ignore return type here because the inner dict is already Any
-    def __getitem__(self, item) -> Any:  # type: ignore[no-untyped-def]
-        return self.__inner[item]
