@@ -55,15 +55,15 @@ class Commands:
 
     def execute(
         self,
-        prog: Sequence[str],
+        prog: Sequence[str | Path],
         raise_if_failed: bool = True,
         cwd: Path | None = None,
         env: dict[str, str] | None = None,
         capture_output: bool = False,
-    ) -> int:
+    ) -> tuple[int, str | None, str | None]:
         logging.debug(f"Running process {prog}")
         out = subprocess.run(
-            prog,
+            [str(item) for item in prog],
             cwd=cwd or self.cwd,
             env=env,
             capture_output=capture_output,
@@ -78,4 +78,8 @@ class Commands:
                 f"Command {prog} has failed with error {out.returncode}, see errors above"
             )
         logging.debug(f"Process {prog} returned with code {out.returncode}")
-        return out.returncode, out.stdout, out.stderr
+        return (
+            out.returncode,
+            out.stdout.decode() if out.stdout else None,
+            out.stderr.decode() if out.stderr else None,
+        )

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, cast, override
+from typing import Any, Self, cast, override
 lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
@@ -25,12 +25,10 @@ class KpmModule(BaseModule):
         return "Install_KPM"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> KpmModule:
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
         cwd = context.working_dir / "kpm-patch"
-        return KpmModule(
+        return cls(
             local_working_dir=cwd,
             kpmimg_file=cwd / "kpimg",
             kptools_file=cwd / "kptools-linux",

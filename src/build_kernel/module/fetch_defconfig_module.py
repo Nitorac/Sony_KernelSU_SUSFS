@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, override
+from typing import Any, Self, override
 
 import requests
 
@@ -23,12 +23,10 @@ class FetchDefconfigModule(BaseModule):
         return "Fetch_Device_Defconfig"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> FetchDefconfigModule:
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
         local_working_dir = context.working_dir / f"lineageos_{config.device}"
-        return FetchDefconfigModule(
+        return cls(
             local_working_dir=local_working_dir,
             boot_image_path=local_working_dir / "boot.img",
             defconfig_rel_path=Path("arch", config.arch, "configs", f"{config.device}_defconfig"),
@@ -66,12 +64,14 @@ class FetchDefconfigModule(BaseModule):
             ),
             "w",
         ) as f:
-            _, out, _ = context.commands.execute(
+            _, stdout, _ = context.commands.execute(
                 prog=[
                     source_dir / "scripts" / "extract-ikconfig",
                     self.boot_image_path,
                 ],
                 capture_output=True,
             )
-            f.write(out.decode())
+            if not stdout:
+                raise Exception("ikconfig exitcode is ok but returned nothing")
+            f.write(stdout)
         logging.info(f"Written extracted ikconfig to {self.boot_image_path}!")

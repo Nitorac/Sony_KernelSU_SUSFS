@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, override
+from typing import Any, Self, override
 lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
@@ -21,12 +21,10 @@ class KernelSourceModule(BaseModule):
         return "Fetch_Kernel_Sources"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> KernelSourceModule:
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
         # Resolve source dirto an absolute path
-        return KernelSourceModule(
+        return cls(
             dir=resolve_path(
                 Path(config_section["dir"]),
                 working_dir=context.working_dir,
@@ -39,9 +37,9 @@ class KernelSourceModule(BaseModule):
     @override
     def download_files(self, context: Context, config: Config) -> None:
         context.commands.git_clone(
-            self.url,
-            self.dir,
-            self.ref,
-            self.depth,
+            url=self.url,
+            dest=self.dir,
+            ref=self.ref,
+            depth=self.depth,
             raise_if_failed=False,
         )

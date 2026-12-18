@@ -13,11 +13,9 @@ class BaseModule(ABC):
     def name(self) -> str:
         pass
 
-    @staticmethod
+    @classmethod
     @abstractmethod
-    def from_context(
-        self, context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> Self:
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
         pass
 
     def download_files(self, context: Context, config: Config) -> None:
@@ -30,5 +28,5 @@ class BaseModule(ABC):
         logging.debug(f"Nothing to patch build image for {self.name}")
 
     @classmethod
-    def is_func_overridden(cls, method: str):
-        return getattr(cls, method) != getattr(BaseModule, method)
+    def is_func_overridden(cls, method: str) -> bool:
+        return bool(getattr(cls, method) != getattr(BaseModule, method))

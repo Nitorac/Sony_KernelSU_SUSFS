@@ -16,7 +16,7 @@ class KernelBuild:
     @staticmethod
     def from_config(config: Config, source_dir: Path) -> KernelBuild:
         make_args: dict[str, str] = {}
-        make_args["O"] = config.out_dir
+        make_args["O"] = str(config.out_dir)
         make_args["ARCH"] = config.arch
         # ccache
         ccache_section = config.sections["build"].get("ccache")

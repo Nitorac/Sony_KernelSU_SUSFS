@@ -19,7 +19,7 @@ def dict_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
     return result
 
 
-def find_kernel_version(source_dir: Path):
+def find_kernel_version(source_dir: Path) -> str:
     for file_path in source_dir.glob("build.config.*"):
         with open(file_path, encoding="utf8") as f:
             res = re.search(r"BRANCH=([a-zA-Z0-9\.-]+)", f.read(), re.IGNORECASE)

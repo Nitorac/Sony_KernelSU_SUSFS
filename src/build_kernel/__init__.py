@@ -13,6 +13,7 @@ from build_kernel.module.kpm_module import KpmModule
 from build_kernel.module.sukisu_module import SukiSUModule
 from build_kernel.module.susfs_module import SusFSModule
 from build_kernel.utils.context import Context
+lazy from build_kernel.module.base_module import BaseModule
 
 
 def main() -> int:
@@ -34,16 +35,18 @@ def main() -> int:
     context = Context(working_dir=args.directory)
 
     # Instantiate all wanted modules
-    context.load_module("source", KernelSourceModule)
-    context.load_module("defconfig", FetchDefconfigModule)
-    context.load_module("sukisu", SukiSUModule)
-    context.load_module("susfs", SusFSModule)
-    context.load_module("kpm", KpmModule)
-    context.load_module("kconfig", KconfigModule)
+    wanted_modules: dict[str, type[BaseModule]] = {
+        "source": KernelSourceModule,
+        "defconfig": FetchDefconfigModule,
+        "sukisu": SukiSUModule,
+        "susfs": SusFSModule,
+        "kpm": KpmModule,
+        "kconfig": KconfigModule,
+    }
 
-    for key, module in context.loaded_modules.items():
-        context.loaded_modules[key] = module.from_context(
-            context, config, config.sections.get(key, None)
+    for key, module_class in wanted_modules.items():
+        context.load_module(
+            key, module_class.from_context(context, config, config.sections.get(key, {}))
         )
 
     # Execute each module in order
@@ -67,7 +70,9 @@ def main() -> int:
             )
 
     # Now we have a properly patched kernel, let's build it
-    kernel_build = KernelBuild.from_config(config, context.loaded_modules["source"].dir)
+    kernel_build = KernelBuild.from_config(
+        config, cast("KernelSourceModule", context.loaded_modules["source"]).dir
+    )
     kernel_build.build(context.commands)
 
     built_image_path = config.out_dir / "arch" / config.arch / "boot" / "Image"

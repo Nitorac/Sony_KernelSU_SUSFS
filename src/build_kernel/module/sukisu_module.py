@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, cast, override
+from typing import Any, Self, cast, override
 lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
@@ -16,11 +16,9 @@ class SukiSUModule(BaseModule):
         return "Install_SukiSU"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> SukiSUModule:
-        return SukiSUModule()
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
+        return cls()
 
     @override
     def patch_kernel_source(self, source_dir: Path, context: Context, config: Config) -> None:

@@ -1,7 +1,7 @@
 import logging
 import shutil
 from dataclasses import dataclass
-from typing import Any, cast, override
+from typing import Any, Self, cast, override
 lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
@@ -22,11 +22,9 @@ class SusFSModule(BaseModule):
         return "Install_SUSFS"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> SusFSModule:
-        return SusFSModule(local_working_dir=context.working_dir / "susfs4ksu")
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
+        return cls(local_working_dir=context.working_dir / "susfs4ksu")
 
     @override
     def download_files(self, context: Context, config: Config) -> None:

@@ -1,7 +1,7 @@
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, override
+from typing import Any, Self, override
 
 from build_kernel.module.base_module import BaseModule
 lazy from build_kernel.config import Config
@@ -18,11 +18,9 @@ class KconfigModule(BaseModule):
         return "Configure_Kconfig"
 
     @override
-    @staticmethod
-    def from_context(
-        context: Context, config: Config, config_section: dict[str, Any] | None
-    ) -> KconfigModule:
-        return KconfigModule(
+    @classmethod
+    def from_context(cls, context: Context, config: Config, config_section: dict[str, Any]) -> Self:
+        return cls(
             defconfig_rel_path=Path("arch", config.arch, "configs", f"{config.device}_defconfig"),
         )
 
