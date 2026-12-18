@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, cast, override
+lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
 lazy from build_kernel.config import Config
@@ -28,7 +28,7 @@ class SukiSUModule(BaseModule):
             [
                 "bash",
                 "-c",
-                'curl -LSs "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/raw/branch/main/kernel/setup.sh" | bash -s builtin',
+                'curl -LSs "https://codeberg.org/ShirkNeko/SukiSU/raw/branch/main/kernel/setup.sh" | bash -s builtin',
             ],
             cwd=source_dir,
         )

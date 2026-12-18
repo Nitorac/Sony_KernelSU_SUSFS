@@ -7,7 +7,9 @@ from build_kernel.config import Config
 from build_kernel.kernel_build import KernelBuild
 from build_kernel.logger import init_logger
 from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
+from build_kernel.module.kconfig_module import KconfigModule
 from build_kernel.module.kernel_source_module import KernelSourceModule
+from build_kernel.module.kpm_module import KpmModule
 from build_kernel.module.sukisu_module import SukiSUModule
 from build_kernel.module.susfs_module import SusFSModule
 from build_kernel.utils.context import Context
@@ -36,6 +38,8 @@ def main() -> int:
     context.load_module("defconfig", FetchDefconfigModule)
     context.load_module("sukisu", SukiSUModule)
     context.load_module("susfs", SusFSModule)
+    context.load_module("kpm", KpmModule)
+    context.load_module("kconfig", KconfigModule)
 
     for key, module in context.loaded_modules.items():
         context.loaded_modules[key] = module.from_context(

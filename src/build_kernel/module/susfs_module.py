@@ -1,11 +1,11 @@
 import logging
-import re
 import shutil
 from dataclasses import dataclass
 from typing import Any, cast, override
 lazy from pathlib import Path
 
 from build_kernel.module.base_module import BaseModule
+from build_kernel.utils.utils import find_kernel_version
 lazy from build_kernel.config import Config
 lazy from build_kernel.module.fetch_defconfig_module import FetchDefconfigModule
 lazy from build_kernel.module.kernel_source_module import KernelSourceModule
@@ -28,20 +28,10 @@ class SusFSModule(BaseModule):
     ) -> SusFSModule:
         return SusFSModule(local_working_dir=context.working_dir / "susfs4ksu")
 
-    def find_kernel_version(self, source_dir: Path):
-        for file_path in source_dir.glob("build.config.*"):
-            with open(file_path, encoding="utf8") as f:
-                res = re.search(r"BRANCH=([a-zA-Z0-9\.-]+)", f.read(), re.IGNORECASE)
-                if res:
-                    return res.group(1)
-        raise Exception(
-            "Unable to find kernel version in all build.config.* files (no 'BRANCH=' identifier)"
-        )
-
     @override
     def download_files(self, context: Context, config: Config) -> None:
         source_dir = cast("KernelSourceModule", context.loaded_modules["source"]).dir
-        kernel_version = self.find_kernel_version(source_dir)
+        kernel_version = find_kernel_version(source_dir)
 
         logging.info(f"Found Kernel version: {kernel_version}")
 

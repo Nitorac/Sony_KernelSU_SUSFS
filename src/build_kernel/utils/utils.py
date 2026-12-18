@@ -1,4 +1,5 @@
 import logging
+import re
 from typing import Any
 from urllib.request import urlretrieve
 lazy from pathlib import Path
@@ -16,6 +17,17 @@ def dict_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
         else:
             result[key] = value
     return result
+
+
+def find_kernel_version(source_dir: Path):
+    for file_path in source_dir.glob("build.config.*"):
+        with open(file_path, encoding="utf8") as f:
+            res = re.search(r"BRANCH=([a-zA-Z0-9\.-]+)", f.read(), re.IGNORECASE)
+            if res:
+                return res.group(1)
+    raise Exception(
+        "Unable to find kernel version in all build.config.* files (no 'BRANCH=' identifier)"
+    )
 
 
 def http_download(
