@@ -34,7 +34,7 @@ class KconfigModule(BaseModule):
                 "configs",
                 f"{config.device}_defconfig",
             ),
-            "w",
+            "a",
         ) as f:
             f.write(
                 "\n"

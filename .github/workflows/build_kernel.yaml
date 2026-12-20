@@ -43,7 +43,7 @@ jobs:
 
       - name: Setup clang
         run: |
-          mkdir clang
+          mkdir -p clang
           curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/${{ env.AOSP_TOOLCHAIN_BRANCH }}-release/clang-${{ env.AOSP_CLANG_VERSION }}.tar.gz" | tar xz -C clang
           echo "${GITHUB_WORKSPACE}/clang/bin" >> "${GITHUB_PATH}"
 

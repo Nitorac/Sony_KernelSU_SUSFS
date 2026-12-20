@@ -62,7 +62,7 @@ class FetchDefconfigModule(BaseModule):
                 "configs",
                 f"{config.device}_defconfig",
             ),
-            "w",
+            "a",
         ) as f:
             _, stdout, _ = context.commands.execute(
                 prog=[

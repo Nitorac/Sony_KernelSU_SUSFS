@@ -40,7 +40,7 @@ def main() -> int:
         "defconfig": FetchDefconfigModule,
         "sukisu": SukiSUModule,
         "susfs": SusFSModule,
-        # "kpm": KpmModule,
+        "kpm": KpmModule,
         "kconfig": KconfigModule,
     }
 
