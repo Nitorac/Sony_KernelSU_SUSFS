@@ -1,0 +1,15 @@
+[source]
+url = "https://github.com/LineageOS/android_kernel_sony_sm6475"
+ref = "lineage-24.0"
+
+[build]
+device = "pdx257"
+arch = "arm64"
+procs = 14
+
+[build.additional-make-args]
+KCFLAGS = "-Wframe-larger-than=15000"
+CROSS_COMPILE_ARM32 = "arm-linux-gnueabi-"
+CROSS_COMPILE = "aarch64-linux-gnu-"
+LLVM = "1"
+LLVM_IAS = "1"

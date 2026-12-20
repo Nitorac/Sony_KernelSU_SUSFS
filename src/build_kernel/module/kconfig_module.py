@@ -40,7 +40,7 @@ class KconfigModule(BaseModule):
                 "\n"
                 + "\n".join(
                     [
-                        "",
+                        "CONFIG_KALLSYMS=y",
                     ]
                 )
             )
